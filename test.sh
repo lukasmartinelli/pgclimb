@@ -126,7 +126,20 @@ local query="SELECT position_title, COUNT(*) AS employees, round(AVG(replace(cur
     echo "Exported CSV to $filename"
 }
 
+function test_usage() {
+    pgclimb --help > /dev/null
+    if pgclimb --outpin -c "select 1" xlsx > /dev/null 2>&1; then
+        echo "Expected an unknown global flag to fail" >&2
+        return 1
+    fi
+    if pgclimb csv --unknown > /dev/null 2>&1; then
+        echo "Expected an unknown command flag to fail" >&2
+        return 1
+    fi
+}
+
 function main() {
+    test_usage
     recreate_db
     import_github_samples
     import_montgomery_county_samples
